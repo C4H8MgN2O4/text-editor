@@ -1,3 +1,4 @@
+import pyperclip
 from text_editor.editor import Editor
 
 def test_editor_insert_newline(tmp_path):
@@ -194,3 +195,25 @@ def test_open_nonexistent_file(tmp_path):
 
     assert editor.buffer.get_text() == ""
     assert editor.file_path == file_path
+    
+def test_copy_selection():
+    editor = Editor()
+    editor.buffer.restore("The quick brown fox")
+
+    editor.cursor.selection_start = (0, 4)
+    editor.cursor.selection_end = (0, 9)
+
+    editor.copy_selection()
+
+    assert pyperclip.paste() == "quick"
+
+def test_copy_multiline_selection():
+    editor = Editor()
+    editor.buffer.restore("First line\n    Second line\nThird line")
+
+    editor.cursor.selection_start = (0, 0)
+    editor.cursor.selection_end = (1, 15)
+
+    editor.copy_selection()
+
+    assert pyperclip.paste() == "First line\n    Second line"

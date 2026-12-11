@@ -260,6 +260,10 @@ def main(stdscr, editor):
         elif key == curses.KEY_F4:
             editor.toggle_selection()
 
+        # copy
+        elif key == curses.KEY_F5:
+            editor.copy_selection()
+
         # Enter
         elif key in ("\n", "\r"):
             editor.insert_newline()

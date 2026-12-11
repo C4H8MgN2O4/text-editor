@@ -1,4 +1,4 @@
-
+import pyperclip
 from .buffer import Buffer
 from .cursor import Cursor
 from .files import open_document, save_document
@@ -220,3 +220,23 @@ class Editor:
             self.cursor.update_selection()
         else:
             self.cursor.clear_selection()
+    def copy_selection(self):
+        if not self.cursor.has_selection():
+            return
+
+        start, end = sorted((
+            self.cursor.selection_start,
+            self.cursor.selection_end
+        ))
+
+        lines = self.buffer.lines
+
+        if start[0] == end[0]:
+            selected_text = lines[start[0]][start[1]:end[1]]
+        else:
+            selected_lines = [lines[start[0]][start[1]:]]
+            selected_lines.extend(lines[start[0] + 1:end[0]])
+            selected_lines.append(lines[end[0]][:end[1]])
+            selected_text = "\n".join(selected_lines)
+
+        pyperclip.copy(selected_text)

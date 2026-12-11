@@ -36,6 +36,7 @@ class Editor:
         self.cursor.col += len(text)
         self.cursor.preferred_col = self.cursor.col
 
+    
     def delete_character(self):
         if self.cursor.col > 0:
             self.cursor.move_left()
@@ -45,6 +46,14 @@ class Editor:
                 self.cursor.col
             )
 
+        elif self.cursor.row > 0:
+            self.cursor.col = self.buffer.join_with_previous(
+                self.cursor.row
+            )
+
+            self.cursor.row -= 1
+            self.cursor.preferred_col = self.cursor.col
+
     def save(self):
         save_document(
             self.file_path,
@@ -52,3 +61,13 @@ class Editor:
         )
 
         self.buffer.mark_saved()
+
+    def insert_newline(self):
+        self.buffer.split_line(
+            self.cursor.row,
+            self.cursor.col
+        )
+
+    self.cursor.row += 1
+    self.cursor.col = 0
+    self.cursor.preferred_col = 0

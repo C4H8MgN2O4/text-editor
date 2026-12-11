@@ -1,21 +1,35 @@
 import curses
 
-def prompt_save_as(stdscr, editor):
+
+def get_filename(stdscr, prompt):
     height, width = stdscr.getmaxyx()
+    filename = ""
 
-    stdscr.move(height - 1, 0)
-    stdscr.clrtoeol()
-    stdscr.addstr(height - 1, 0, "Save as: ")
-    stdscr.refresh()
+    while True:
+        stdscr.move(height - 1, 0)
+        stdscr.clrtoeol()
+        stdscr.addstr(height - 1, 0, prompt + filename)
+        stdscr.refresh()
 
-    curses.echo()
-    try:
-        filename = stdscr.getstr(height - 1, 9, width - 10)
-    finally:
-        curses.noecho()
+        key = stdscr.get_wch()
+
+        if key == "\x1b":
+            return None
+
+        elif key in ("\n", "\r"):
+            return filename if filename else None
+
+        elif key in ("\b", "\x7f", curses.KEY_BACKSPACE):
+            filename = filename[:-1]
+
+        elif isinstance(key, str) and key.isprintable():
+            filename += key
+
+def prompt_save_as(stdscr, editor):
+    filename = get_filename(stdscr, "Save as: ")
 
     if filename:
-        editor.save_as(filename.decode("utf-8"))
+        editor.save_as(filename)
 
 def confirm_exit(stdscr, editor):
     if not editor.buffer.is_modified():
@@ -43,21 +57,61 @@ def confirm_exit(stdscr, editor):
             return False
 
 def prompt_open_file(stdscr, editor):
-    height, width = stdscr.getmaxyx()
-
-    stdscr.move(height - 1, 0)
-    stdscr.clrtoeol()
-    stdscr.addstr(height - 1, 0, "Open file: ")
-    stdscr.refresh()
-
-    curses.echo()
-    try:
-        filename = stdscr.getstr(height - 1, 11, width - 12)
-    finally:
-        curses.noecho()
+    filename = get_filename(stdscr, "Open file: ")
 
     if filename:
-        editor.open_file(filename.decode("utf-8"))
+        editor.open_file(filename)
+
+def show_help(stdscr):
+    height, width = stdscr.getmaxyx()
+
+    help_lines = [
+        "TEXT EDITOR - HELP / KEYMAP",
+        "",
+        "NAVIGATION",
+        "Arrow Keys         Move cursor",
+        "",
+        "EDITING",
+        "Enter              Insert newline",
+        "Tab                Insert spaces",
+        "Backspace          Delete backward",
+        "Delete             Delete forward",
+        "Ctrl + K           Delete line",
+        "",
+        "FILE OPERATIONS",
+        "Ctrl + S           Save",
+        "F2                 Save As",
+        "F3                 Open File",
+        "",
+        "HISTORY",
+        "Ctrl + Z           Undo",
+        "Ctrl + Y           Redo",
+        "",
+        "F1                 Help / Keymap",
+        "",
+        "Ctrl + B           Back to document",
+    ]
+
+    stdscr.erase()
+
+    for row, line in enumerate(help_lines):
+        if row >= height:
+            break
+
+        stdscr.addnstr(row, 0, line, width - 1)
+
+    stdscr.refresh()
+
+
+def help_screen(stdscr):
+    show_help(stdscr)
+
+    while True:
+        key = stdscr.get_wch()
+
+        if key in "\x02":
+            return
+
 
 def run_terminal(editor):
     curses.wrapper(main, editor)
@@ -162,6 +216,10 @@ def main(stdscr, editor):
 
         elif key == curses.KEY_DC:
             editor.delete_character_forward()
+
+        #help screen
+        elif key == curses.KEY_F1:
+            help_screen(stdscr)
 
         # Arrow keys
         elif key == curses.KEY_LEFT:

@@ -30,7 +30,7 @@ The project uses:
 Clone the repository:
 
 ```powershell
-git clone <repository-url>
+git clone https://github.com/C4H8MgN2O4/text-editor.git
 cd text-editor
 ```
 

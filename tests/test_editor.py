@@ -18,7 +18,8 @@ def test_editor_delete_at_start_of_line(tmp_path):
     editor.insert_text("Hello")
     editor.insert_newline()
     editor.insert_text("World")
-
+    
+    editor.cursor.col = 0
     editor.delete_character()
 
     assert editor.buffer.lines == ["HelloWorld"]

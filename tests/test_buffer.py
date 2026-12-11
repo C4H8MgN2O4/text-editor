@@ -26,3 +26,21 @@ def test_join_with_next():
 
     assert buffer.lines == ["Helloworld"]
     assert buffer.is_modified()
+
+
+def test_delete_line():
+    buffer = Buffer(content="First\nSecond\nThird")
+
+    buffer.delete_line(1)
+
+    assert buffer.lines == ["First", "Third"]
+    assert buffer.is_modified()
+
+
+def test_delete_only_line():
+    buffer = Buffer(content="Hello")
+
+    buffer.delete_line(0)
+
+    assert buffer.lines == [""]
+    assert buffer.is_modified()

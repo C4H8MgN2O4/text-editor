@@ -56,3 +56,16 @@ def test_delete_at_end_of_document():
     editor.delete_character_forward()
 
     assert editor.buffer.lines == ["Hello"]
+
+
+def test_delete_line():
+    editor = Editor()
+    editor.buffer.lines = ["First", "Second", "Third"]
+    editor.cursor.row = 1
+    editor.cursor.col = 3
+
+    editor.delete_line()
+
+    assert editor.buffer.lines == ["First", "Third"]
+    assert editor.cursor.row == 1
+    assert editor.cursor.col == 3

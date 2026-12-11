@@ -83,3 +83,18 @@ class Editor:
 
         self.cursor.preferred_col = self.cursor.col
 
+
+    def delete_line(self):
+        self.buffer.delete_line(self.cursor.row)
+
+        # Keep the cursor within the document.
+        if self.cursor.row >= len(self.buffer.lines):
+            self.cursor.row = len(self.buffer.lines) - 1
+
+        # Keep the cursor within the current line.
+        self.cursor.col = min(
+            self.cursor.col,
+            len(self.buffer.lines[self.cursor.row])
+        )
+
+        self.cursor.preferred_col = self.cursor.col

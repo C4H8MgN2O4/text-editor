@@ -9,18 +9,46 @@ def run_terminal(editor):
 def main(stdscr, editor):
     curses.curs_set(1)
 
+    scroll_row = 0
+    scroll_col = 0
+
     while True:
         stdscr.erase()
 
         height, width = stdscr.getmaxyx()
 
-        for row, line in enumerate(editor.buffer.lines[:height]):
-            stdscr.addnstr(row, 0, line, max(0, width - 1))
+        # Reserve the final terminal column.
+        visible_width = max(1, width - 1)
 
-        cursor_row = min(editor.cursor.row, height - 1)
-        cursor_col = min(editor.cursor.col, width - 1)
+        # Keep the cursor visible vertically.
+        if editor.cursor.row < scroll_row:
+            scroll_row = editor.cursor.row
+        elif editor.cursor.row >= scroll_row + height:
+            scroll_row = editor.cursor.row - height + 1
 
-        stdscr.move(cursor_row, cursor_col)
+        # Keep the cursor visible horizontally.
+        if editor.cursor.col < scroll_col:
+            scroll_col = editor.cursor.col
+        elif editor.cursor.col >= scroll_col + visible_width:
+            scroll_col = editor.cursor.col - visible_width + 1
+
+        # Draw the visible portion of the document.
+        for screen_row in range(height):
+            document_row = scroll_row + screen_row
+
+            if document_row >= len(editor.buffer.lines):
+                break
+
+            line = editor.buffer.lines[document_row]
+            visible_line = line[scroll_col:scroll_col + visible_width]
+
+            stdscr.addnstr(screen_row, 0, visible_line, visible_width)
+
+        # Position the visible cursor.
+        screen_row = editor.cursor.row - scroll_row
+        screen_col = editor.cursor.col - scroll_col
+
+        stdscr.move(screen_row, screen_col)
         stdscr.refresh()
 
         key = stdscr.get_wch()
@@ -29,7 +57,7 @@ def main(stdscr, editor):
         if key == "\x1b":
             break
 
-        # Save: Ctrl+S
+        # Save
         elif key == "\x13":
             editor.save()
 
@@ -51,6 +79,6 @@ def main(stdscr, editor):
         elif key == curses.KEY_DOWN:
             editor.move_down()
 
-        # Ordinary typed characters
+        # Character insertion
         elif isinstance(key, str) and key.isprintable():
             editor.insert_text(key)

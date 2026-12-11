@@ -15,7 +15,7 @@ def main(stdscr, editor):
         height, width = stdscr.getmaxyx()
 
         for row, line in enumerate(editor.buffer.lines[:height]):
-            stdscr.addnstr(row, 0, line, width - 1)
+            stdscr.addnstr(row, 0, line, max(0, width - 1))
 
         cursor_row = min(editor.cursor.row, height - 1)
         cursor_col = min(editor.cursor.col, width - 1)
@@ -23,10 +23,25 @@ def main(stdscr, editor):
         stdscr.move(cursor_row, cursor_col)
         stdscr.refresh()
 
-        key = stdscr.getch()
+        key = stdscr.get_wch()
 
-        if key == 27:  # Escape
+        # Quit
+        if key == "\x1b":
             break
+
+        # Save: Ctrl+S
+        elif key == "\x13":
+            editor.save()
+
+        # Enter
+        elif key in ("\n", "\r"):
+            editor.insert_newline()
+
+        # Backspace
+        elif key in ("\b", "\x7f", curses.KEY_BACKSPACE):
+            editor.delete_character()
+
+        # Arrow keys
         elif key == curses.KEY_LEFT:
             editor.move_left()
         elif key == curses.KEY_RIGHT:
@@ -35,3 +50,7 @@ def main(stdscr, editor):
             editor.move_up()
         elif key == curses.KEY_DOWN:
             editor.move_down()
+
+        # Ordinary typed characters
+        elif isinstance(key, str) and key.isprintable():
+            editor.insert_text(key)

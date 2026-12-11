@@ -84,6 +84,9 @@ def main(stdscr, editor):
         elif key in ("\b", "\x7f", curses.KEY_BACKSPACE):
             editor.delete_character()
 
+        elif key == curses.KEY_DC:
+            editor.delete_character_forward()
+
         # Arrow keys
         elif key == curses.KEY_LEFT:
             editor.move_left()

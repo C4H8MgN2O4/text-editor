@@ -17,16 +17,25 @@ class Editor:
 
     def move_left(self):
         self.cursor.move_left()
+        self._update_active_selection()
 
     def move_right(self):
         line = self.buffer.get_line(self.cursor.row)
         self.cursor.move_right(len(line))
+        self._update_active_selection()
 
     def move_up(self):
         self.cursor.move_up(self.buffer.lines)
+        self._update_active_selection()
 
     def move_down(self):
         self.cursor.move_down(self.buffer.lines)
+        self._update_active_selection()
+
+    def _update_active_selection(self):
+        if self.cursor.selection_start is not None:
+            self.cursor.update_selection()
+
 
     def insert_text(self, text):
         self.save_history()
@@ -183,3 +192,31 @@ class Editor:
 
         self.undo_stack.clear()
         self.redo_stack.clear()
+
+    def move_left_select(self):
+        self.cursor.start_selection()
+        self.cursor.move_left()
+        self.cursor.update_selection()
+
+    def move_right_select(self):
+        self.cursor.start_selection()
+        line = self.buffer.get_line(self.cursor.row)
+        self.cursor.move_right(len(line))
+        self.cursor.update_selection()
+
+    def move_up_select(self):
+        self.cursor.start_selection()
+        self.cursor.move_up(self.buffer.lines)
+        self.cursor.update_selection()
+
+    def move_down_select(self):
+        self.cursor.start_selection()
+        self.cursor.move_down(self.buffer.lines)
+        self.cursor.update_selection()
+
+    def toggle_selection(self):
+        if self.cursor.selection_start is None:
+            self.cursor.start_selection()
+            self.cursor.update_selection()
+        else:
+            self.cursor.clear_selection()

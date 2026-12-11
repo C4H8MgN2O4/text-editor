@@ -109,13 +109,12 @@ def help_screen(stdscr):
     while True:
         key = stdscr.get_wch()
 
-        if key in "\x02":
+        if key == "\x02":
             return
 
 
 def run_terminal(editor):
     curses.wrapper(main, editor)
-
 
 def main(stdscr, editor):
     curses.curs_set(1)
@@ -145,6 +144,15 @@ def main(stdscr, editor):
             scroll_col = editor.cursor.col - visible_width + 1
 
         # Draw the document.
+        
+        selection_start = editor.cursor.selection_start
+        selection_end = editor.cursor.selection_end
+
+        if editor.cursor.has_selection():
+            selection_start, selection_end = sorted(
+                (selection_start, selection_end)
+            )
+
         for screen_row in range(document_height):
             document_row = scroll_row + screen_row
 
@@ -152,9 +160,51 @@ def main(stdscr, editor):
                 break
 
             line = editor.buffer.lines[document_row]
-            visible_line = line[scroll_col:scroll_col + visible_width]
 
-            stdscr.addnstr(screen_row, 0, visible_line, visible_width)
+            if not editor.cursor.has_selection():
+                visible_line = line[scroll_col:scroll_col + visible_width]
+                stdscr.addnstr(screen_row, 0, visible_line, visible_width)
+                continue
+
+            # Determine the selected range on this line.
+            if document_row < selection_start[0] or document_row > selection_end[0]:
+                visible_line = line[scroll_col:scroll_col + visible_width]
+                stdscr.addnstr(screen_row, 0, visible_line, visible_width)
+                continue
+
+            start_col = selection_start[1] if document_row == selection_start[0] else 0
+            end_col = selection_end[1] if document_row == selection_end[0] else len(line)
+
+            before = line[:start_col]
+            selected = line[start_col:end_col]
+            after = line[end_col:]
+
+            visible_before = before[scroll_col:scroll_col + visible_width]
+            stdscr.addnstr(screen_row, 0, visible_before, visible_width)
+
+            selected_screen_col = max(start_col, scroll_col) - scroll_col
+            selected_text = selected[max(0, scroll_col - start_col):]
+
+            if selected_screen_col < visible_width and selected_text:
+                available_width = visible_width - selected_screen_col
+                stdscr.addnstr(
+                    screen_row,
+                    selected_screen_col,
+                    selected_text,
+                    available_width,
+                    curses.A_REVERSE
+                )
+
+            after_screen_col = max(end_col, scroll_col) - scroll_col
+            if after_screen_col < visible_width:
+                after_text = line[max(end_col, scroll_col):scroll_col + visible_width]
+                stdscr.addnstr(
+                    screen_row,
+                    after_screen_col,
+                    after_text,
+                    visible_width - after_screen_col
+                )
+
 
         # Draw the status bar.
         filename = editor.buffer.name
@@ -205,6 +255,10 @@ def main(stdscr, editor):
         # Redo
         elif key == "\x19":
             editor.redo()
+
+        # select
+        elif key == curses.KEY_F4:
+            editor.toggle_selection()
 
         # Enter
         elif key in ("\n", "\r"):

@@ -9,11 +9,38 @@ def prompt_save_as(stdscr, editor):
     stdscr.refresh()
 
     curses.echo()
-    filename = stdscr.getstr(height - 1, 9, width - 10)
-    curses.noecho()
+    try:
+        filename = stdscr.getstr(height - 1, 9, width - 10)
+    finally:
+        curses.noecho()
 
     if filename:
         editor.save_as(filename.decode("utf-8"))
+
+def confirm_exit(stdscr, editor):
+    if not editor.buffer.is_modified():
+        return True
+
+    height, width = stdscr.getmaxyx()
+    message = "Unsaved changes. Save before exiting? (y/n/c)"
+
+    stdscr.move(height - 1, 0)
+    stdscr.clrtoeol()
+    stdscr.addnstr(height - 1, 0, message, width - 1)
+    stdscr.refresh()
+
+    while True:
+        key = stdscr.getch()
+
+        if key in (ord("y"), ord("Y")):
+            editor.save()
+            return True
+
+        elif key in (ord("n"), ord("N")):
+            return True
+
+        elif key in (ord("c"), ord("C"), 27):
+            return False
 
 def run_terminal(editor):
     curses.wrapper(main, editor)
@@ -83,7 +110,8 @@ def main(stdscr, editor):
 
         # Quit
         if key == "\x1b":
-            break
+            if confirm_exit(stdscr, editor):
+                break
 
         # Save
         elif key == "\x13":

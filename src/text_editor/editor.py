@@ -68,6 +68,6 @@ class Editor:
             self.cursor.col
         )
 
-    self.cursor.row += 1
-    self.cursor.col = 0
-    self.cursor.preferred_col = 0
+        self.cursor.row += 1
+        self.cursor.col = 0
+        self.cursor.preferred_col = 0

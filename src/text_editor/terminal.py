@@ -17,14 +17,15 @@ def main(stdscr, editor):
 
         height, width = stdscr.getmaxyx()
 
-        # Reserve the final terminal column.
+        # Reserve the bottom row for the status bar.
+        document_height = max(1, height - 1)
         visible_width = max(1, width - 1)
 
         # Keep the cursor visible vertically.
         if editor.cursor.row < scroll_row:
             scroll_row = editor.cursor.row
-        elif editor.cursor.row >= scroll_row + height:
-            scroll_row = editor.cursor.row - height + 1
+        elif editor.cursor.row >= scroll_row + document_height:
+            scroll_row = editor.cursor.row - document_height + 1
 
         # Keep the cursor visible horizontally.
         if editor.cursor.col < scroll_col:
@@ -32,8 +33,8 @@ def main(stdscr, editor):
         elif editor.cursor.col >= scroll_col + visible_width:
             scroll_col = editor.cursor.col - visible_width + 1
 
-        # Draw the visible portion of the document.
-        for screen_row in range(height):
+        # Draw the document.
+        for screen_row in range(document_height):
             document_row = scroll_row + screen_row
 
             if document_row >= len(editor.buffer.lines):
@@ -44,7 +45,21 @@ def main(stdscr, editor):
 
             stdscr.addnstr(screen_row, 0, visible_line, visible_width)
 
-        # Position the visible cursor.
+        # Draw the status bar.
+        filename = editor.buffer.name
+        modified = "*" if editor.buffer.is_modified() else ""
+        position = (
+            f"Ln {editor.cursor.row + 1}, "
+            f"Col {editor.cursor.col + 1}"
+        )
+
+        status = f"{filename}{modified} | {position}"
+
+        stdscr.attron(curses.A_REVERSE)
+        stdscr.addnstr(height - 1, 0, status, width - 1)
+        stdscr.attroff(curses.A_REVERSE)
+
+        # Position the cursor in the document area.
         screen_row = editor.cursor.row - scroll_row
         screen_col = editor.cursor.col - scroll_col
 

@@ -11,7 +11,6 @@ def test_editor_insert_newline(tmp_path):
     assert editor.cursor.row == 1
     assert editor.cursor.col == 0
 
-
 def test_editor_delete_at_start_of_line(tmp_path):
     editor = Editor(str(tmp_path / "test.txt"))
 
@@ -36,7 +35,6 @@ def test_delete_character_forward():
     assert editor.buffer.lines == ["Hllo"]
     assert editor.cursor.col == 1
 
-
 def test_delete_at_end_of_line():
     editor = Editor()
     editor.buffer.lines = ["Hello", "world"]
@@ -47,7 +45,6 @@ def test_delete_at_end_of_line():
     assert editor.buffer.lines == ["Helloworld"]
     assert editor.cursor.col == 5
 
-
 def test_delete_at_end_of_document():
     editor = Editor()
     editor.buffer.lines = ["Hello"]
@@ -56,7 +53,6 @@ def test_delete_at_end_of_document():
     editor.delete_character_forward()
 
     assert editor.buffer.lines == ["Hello"]
-
 
 def test_delete_line():
     editor = Editor()
@@ -69,3 +65,69 @@ def test_delete_line():
     assert editor.buffer.lines == ["First", "Third"]
     assert editor.cursor.row == 1
     assert editor.cursor.col == 3
+
+def test_save_history():
+    editor = Editor()
+    editor.buffer.lines = ["Hello"]
+    editor.cursor.row = 0
+    editor.cursor.col = 3
+
+    editor.save_history()
+
+    assert len(editor.undo_stack) == 1
+    assert editor.undo_stack[0] == ("Hello", 0, 3, False)
+
+def test_history_limit():
+    editor = Editor()
+    editor.history_limit = 2
+
+    editor.buffer.lines = ["First"]
+    editor.save_history()
+
+    editor.buffer.lines = ["Second"]
+    editor.save_history()
+
+    editor.buffer.lines = ["Third"]
+    editor.save_history()
+
+    assert len(editor.undo_stack) == 2
+    assert editor.undo_stack[0][0] == "Second"
+    assert editor.undo_stack[1][0] == "Third"
+
+def test_save_history_clears_redo():
+    editor = Editor()
+    editor.redo_stack.append(("Old text", 0, 0, False))
+
+    editor.save_history()
+
+    assert editor.redo_stack == []
+
+def test_undo():
+    editor = Editor()
+    editor.buffer.lines = ["Before"]
+
+    editor.save_history()
+
+    editor.buffer.lines = ["After"]
+    editor.buffer.modified = True
+
+    editor.undo()
+
+    assert editor.buffer.get_text() == "Before"
+    assert editor.buffer.modified is False
+
+
+def test_redo():
+    editor = Editor()
+    editor.buffer.lines = ["Before"]
+
+    editor.save_history()
+
+    editor.buffer.lines = ["After"]
+    editor.buffer.modified = True
+
+    editor.undo()
+    editor.redo()
+
+    assert editor.buffer.get_text() == "After"
+    assert editor.buffer.modified is True

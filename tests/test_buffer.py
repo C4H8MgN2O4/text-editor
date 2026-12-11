@@ -44,3 +44,11 @@ def test_delete_only_line():
 
     assert buffer.lines == [""]
     assert buffer.is_modified()
+
+def test_restore():
+    buffer = Buffer(content="Old text")
+
+    buffer.restore("New text")
+
+    assert buffer.get_text() == "New text"
+    assert buffer.is_modified()

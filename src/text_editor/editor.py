@@ -3,7 +3,6 @@ from .buffer import Buffer
 from .cursor import Cursor
 from .files import open_document, save_document
 
-
 class Editor:
     def __init__(self, file_path="untitled.txt"):
         self.file_path = file_path
@@ -12,6 +11,9 @@ class Editor:
 
         self.buffer = Buffer(file_path, content)
         self.cursor = Cursor()
+        self.undo_stack = []
+        self.redo_stack = []
+        self.history_limit = 100
 
     def move_left(self):
         self.cursor.move_left()
@@ -27,6 +29,7 @@ class Editor:
         self.cursor.move_down(self.buffer.lines)
 
     def insert_text(self, text):
+        self.save_history()
         self.buffer.insert(
             self.cursor.row,
             self.cursor.col,
@@ -35,18 +38,18 @@ class Editor:
 
         self.cursor.col += len(text)
         self.cursor.preferred_col = self.cursor.col
-
-    
+ 
     def delete_character(self):
         if self.cursor.col > 0:
+            self.save_history()
             self.cursor.move_left()
-
             self.buffer.delete(
                 self.cursor.row,
                 self.cursor.col
             )
 
         elif self.cursor.row > 0:
+            self.save_history()
             self.cursor.col = self.buffer.join_with_previous(
                 self.cursor.row
             )
@@ -63,6 +66,7 @@ class Editor:
         self.buffer.mark_saved()
 
     def insert_newline(self):
+        self.save_history()
         self.buffer.split_line(
             self.cursor.row,
             self.cursor.col
@@ -71,20 +75,22 @@ class Editor:
         self.cursor.row += 1
         self.cursor.col = 0
         self.cursor.preferred_col = 0
-
     
     def delete_character_forward(self):
         line = self.buffer.get_line(self.cursor.row)
 
         if self.cursor.col < len(line):
+            self.save_history()
             self.buffer.delete(self.cursor.row, self.cursor.col)
         elif self.cursor.row < len(self.buffer.lines) - 1:
+            self.save_history()
             self.buffer.join_with_next(self.cursor.row)
 
         self.cursor.preferred_col = self.cursor.col
 
 
     def delete_line(self):
+        self.save_history()
         self.buffer.delete_line(self.cursor.row)
 
         # Keep the cursor within the document.
@@ -98,3 +104,62 @@ class Editor:
         )
 
         self.cursor.preferred_col = self.cursor.col
+
+    def save_history(self):
+        state = (
+            self.buffer.get_text(),
+            self.cursor.row,
+            self.cursor.col,
+            self.buffer.modified
+        )
+
+        self.undo_stack.append(state)
+
+        if len(self.undo_stack) > self.history_limit:
+            self.undo_stack.pop(0)
+
+        self.redo_stack.clear()
+
+
+    def undo(self):
+        if not self.undo_stack:
+            return
+
+        # Save the current state for Redo.
+        current_state = (
+            self.buffer.get_text(),
+            self.cursor.row,
+            self.cursor.col,
+            self.buffer.modified
+        )
+        self.redo_stack.append(current_state)
+
+        # Restore the previous state.
+        content, row, col, modified = self.undo_stack.pop()
+        self.buffer.restore(content)
+        self.buffer.modified = modified
+        self.cursor.row = row
+        self.cursor.col = col
+        self.cursor.preferred_col = col
+
+
+    def redo(self):
+        if not self.redo_stack:
+            return
+
+        # Save the current state for Undo.
+        current_state = (
+            self.buffer.get_text(),
+            self.cursor.row,
+            self.cursor.col,
+            self.buffer.modified
+        )
+        self.undo_stack.append(current_state)
+
+        # Restore the next state.
+        content, row, col, modified = self.redo_stack.pop()
+        self.buffer.restore(content)
+        self.buffer.modified = modified
+        self.cursor.row = row
+        self.cursor.col = col
+        self.cursor.preferred_col = col

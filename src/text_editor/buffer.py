@@ -80,3 +80,7 @@ class Buffer:
         self.lines[row] += self.lines[row + 1]
         self.lines.pop(row + 1)
         self.modified = True
+    
+    def restore(self, content):
+        self.lines = content.split("\n")
+        self.modified = True

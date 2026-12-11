@@ -79,6 +79,13 @@ def main(stdscr, editor):
         # Delete line
         elif key == "\x0b":
             editor.delete_line()
+        # Undo
+        elif key == "\x1a":
+            editor.undo()
+
+        # Redo
+        elif key == "\x19":
+            editor.redo()
 
         # Enter
         elif key in ("\n", "\r"):

@@ -273,3 +273,60 @@ class Editor:
         self.cursor.preferred_col = start[1]
         self.cursor.clear_selection()
 
+    
+    def paste_clipboard(self):
+        text = pyperclip.paste()
+
+        if not text:
+            return
+
+        # Normalize Windows line endings.
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+        self.save_history()
+
+        # Remove an active selection without changing the clipboard.
+        if self.cursor.has_selection():
+            start, end = sorted((
+                self.cursor.selection_start,
+                self.cursor.selection_end
+            ))
+
+            first_part = self.buffer.lines[start[0]][:start[1]]
+            last_part = self.buffer.lines[end[0]][end[1]:]
+
+            self.buffer.lines[start[0]:end[0] + 1] = [
+                first_part + last_part
+            ]
+
+            self.cursor.row = start[0]
+            self.cursor.col = start[1]
+
+        # Insert the clipboard contents.
+        line = self.buffer.lines[self.cursor.row]
+        prefix = line[:self.cursor.col]
+        suffix = line[self.cursor.col:]
+
+        parts = text.split("\n")
+
+        if len(parts) == 1:
+            self.buffer.lines[self.cursor.row] = (
+                prefix + parts[0] + suffix
+            )
+            self.cursor.col += len(parts[0])
+        else:
+            replacement = [prefix + parts[0]]
+            replacement.extend(parts[1:-1])
+            replacement.append(parts[-1] + suffix)
+
+            self.buffer.lines[
+                self.cursor.row:self.cursor.row + 1
+            ] = replacement
+
+            self.cursor.row += len(parts) - 1
+            self.cursor.col = len(parts[-1])
+
+        self.cursor.preferred_col = self.cursor.col
+        self.cursor.clear_selection()
+        self.buffer.modified = True
+

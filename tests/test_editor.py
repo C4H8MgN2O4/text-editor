@@ -256,3 +256,53 @@ def test_undo_cut():
     editor.undo()
 
     assert editor.buffer.get_text() == "Hello world"
+
+
+def test_paste_single_line():
+    editor = Editor()
+    editor.buffer.restore("Hello world")
+    editor.cursor.col = 5
+    pyperclip.copy(" beautiful")
+
+    editor.paste_clipboard()
+
+    assert editor.buffer.get_text() == "Hello beautiful world"
+    assert editor.cursor.col == 15
+
+
+def test_paste_multiline():
+    editor = Editor()
+    editor.buffer.restore("Hello world")
+    editor.cursor.col = 5
+    pyperclip.copy(" beautiful\nwide")
+
+    editor.paste_clipboard()
+
+    assert editor.buffer.get_text() == "Hello beautiful\nwide world"
+    assert editor.cursor.row == 1
+    assert editor.cursor.col == 4
+
+def test_paste_replaces_selection():
+    editor = Editor()
+    editor.buffer.restore("The quick brown fox")
+    editor.cursor.selection_start = (0, 4)
+    editor.cursor.selection_end = (0, 9)
+    editor.cursor.row = 0
+    editor.cursor.col = 9
+    pyperclip.copy("slow")
+
+    editor.paste_clipboard()
+
+    assert editor.buffer.get_text() == "The slow brown fox"
+    assert not editor.cursor.has_selection()
+
+def test_undo_paste():
+    editor = Editor()
+    editor.buffer.restore("Hello world")
+    editor.cursor.col = 5
+    pyperclip.copy(" beautiful")
+
+    editor.paste_clipboard()
+    editor.undo()
+
+    assert editor.buffer.get_text() == "Hello world"

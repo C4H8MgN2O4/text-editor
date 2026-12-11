@@ -1,0 +1,24 @@
+[project]
+name = "text-editor"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "L", email = "0oh_th4ts_h0t@proton.me" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "windows-curses>=2.4.2",
+]
+
+[project.scripts]
+text-editor = "text_editor:main"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

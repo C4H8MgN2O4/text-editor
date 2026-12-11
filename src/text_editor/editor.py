@@ -71,3 +71,15 @@ class Editor:
         self.cursor.row += 1
         self.cursor.col = 0
         self.cursor.preferred_col = 0
+
+    
+    def delete_character_forward(self):
+        line = self.buffer.get_line(self.cursor.row)
+
+        if self.cursor.col < len(line):
+            self.buffer.delete(self.cursor.row, self.cursor.col)
+        elif self.cursor.row < len(self.buffer.lines) - 1:
+            self.buffer.join_with_next(self.cursor.row)
+
+        self.cursor.preferred_col = self.cursor.col
+

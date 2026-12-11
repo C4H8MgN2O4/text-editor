@@ -18,10 +18,41 @@ def test_editor_delete_at_start_of_line(tmp_path):
     editor.insert_text("Hello")
     editor.insert_newline()
     editor.insert_text("World")
-    
+
     editor.cursor.col = 0
     editor.delete_character()
 
     assert editor.buffer.lines == ["HelloWorld"]
     assert editor.cursor.row == 0
     assert editor.cursor.col == 5
+
+def test_delete_character_forward():
+    editor = Editor()
+    editor.buffer.lines = ["Hello"]
+    editor.cursor.col = 1
+
+    editor.delete_character_forward()
+
+    assert editor.buffer.lines == ["Hllo"]
+    assert editor.cursor.col == 1
+
+
+def test_delete_at_end_of_line():
+    editor = Editor()
+    editor.buffer.lines = ["Hello", "world"]
+    editor.cursor.col = 5
+
+    editor.delete_character_forward()
+
+    assert editor.buffer.lines == ["Helloworld"]
+    assert editor.cursor.col == 5
+
+
+def test_delete_at_end_of_document():
+    editor = Editor()
+    editor.buffer.lines = ["Hello"]
+    editor.cursor.col = 5
+
+    editor.delete_character_forward()
+
+    assert editor.buffer.lines == ["Hello"]

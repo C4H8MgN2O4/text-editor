@@ -65,6 +65,13 @@ class Editor:
 
         self.buffer.mark_saved()
 
+    def save_as(self, file_path):
+        save_document(file_path, self.buffer.get_text())
+
+        self.file_path = str(file_path)
+        self.buffer.name = str(file_path)
+        self.buffer.mark_saved()
+
     def insert_newline(self):
         self.save_history()
         self.buffer.split_line(

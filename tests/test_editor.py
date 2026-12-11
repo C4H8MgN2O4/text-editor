@@ -142,3 +142,17 @@ def test_insert_tab():
     assert editor.buffer.lines == ["He  llo"]
     assert editor.cursor.col == 4
     assert editor.buffer.is_modified()
+
+def test_save_as(tmp_path):
+    editor = Editor()
+    editor.buffer.lines = ["Hello world"]
+    editor.buffer.modified = True
+
+    new_file = tmp_path / "new_document.md"
+
+    editor.save_as(new_file)
+
+    assert new_file.read_text(encoding="utf-8") == "Hello world"
+    assert editor.file_path == str(new_file)
+    assert editor.buffer.name == str(new_file)
+    assert not editor.buffer.is_modified()

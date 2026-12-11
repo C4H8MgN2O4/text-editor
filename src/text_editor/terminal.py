@@ -1,6 +1,19 @@
-
 import curses
 
+def prompt_save_as(stdscr, editor):
+    height, width = stdscr.getmaxyx()
+
+    stdscr.move(height - 1, 0)
+    stdscr.clrtoeol()
+    stdscr.addstr(height - 1, 0, "Save as: ")
+    stdscr.refresh()
+
+    curses.echo()
+    filename = stdscr.getstr(height - 1, 9, width - 10)
+    curses.noecho()
+
+    if filename:
+        editor.save_as(filename.decode("utf-8"))
 
 def run_terminal(editor):
     curses.wrapper(main, editor)
@@ -76,6 +89,10 @@ def main(stdscr, editor):
         elif key == "\x13":
             editor.save()
 
+        # Save as
+        elif key == curses.KEY_F2:
+            prompt_save_as(stdscr, editor)
+
         # Delete line
         elif key == "\x0b":
             editor.delete_line()
@@ -111,7 +128,7 @@ def main(stdscr, editor):
         # Tab
         elif key == "\t":
             editor.insert_tab()
-            
+
         # Character insertion
         elif isinstance(key, str) and key.isprintable():
             editor.insert_text(key)

@@ -217,3 +217,42 @@ def test_copy_multiline_selection():
     editor.copy_selection()
 
     assert pyperclip.paste() == "First line\n    Second line"
+
+def test_cut_selection():
+    editor = Editor()
+    editor.buffer.restore("The quick brown fox")
+
+    editor.cursor.selection_start = (0, 4)
+    editor.cursor.selection_end = (0, 9)
+
+    editor.cut_selection()
+
+    assert editor.buffer.get_text() == "The  brown fox"
+    assert pyperclip.paste() == "quick"
+    assert not editor.cursor.has_selection()
+
+
+def test_cut_multiline_selection():
+    editor = Editor()
+    editor.buffer.restore("First line\n    Second line\nThird line")
+
+    editor.cursor.selection_start = (0, 0)
+    editor.cursor.selection_end = (1, 15)
+
+    editor.cut_selection()
+
+    assert editor.buffer.get_text() == "\nThird line"
+    assert pyperclip.paste() == "First line\n    Second line"
+
+
+def test_undo_cut():
+    editor = Editor()
+    editor.buffer.restore("Hello world")
+
+    editor.cursor.selection_start = (0, 0)
+    editor.cursor.selection_end = (0, 5)
+
+    editor.cut_selection()
+    editor.undo()
+
+    assert editor.buffer.get_text() == "Hello world"

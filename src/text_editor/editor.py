@@ -240,3 +240,36 @@ class Editor:
             selected_text = "\n".join(selected_lines)
 
         pyperclip.copy(selected_text)
+    
+    def cut_selection(self):
+        if not self.cursor.has_selection():
+            return
+
+        self.save_history()
+        self.copy_selection()
+
+        start, end = sorted((
+            self.cursor.selection_start,
+            self.cursor.selection_end
+        ))
+
+        lines = self.buffer.lines
+
+        if start[0] == end[0]:
+            line = lines[start[0]]
+            lines[start[0]] = line[:start[1]] + line[end[1]:]
+        else:
+            first_part = lines[start[0]][:start[1]]
+            last_part = lines[end[0]][end[1]:]
+
+            lines[start[0]:end[0] + 1] = [
+                first_part + last_part
+            ]
+
+        self.buffer.modified = True
+
+        self.cursor.row = start[0]
+        self.cursor.col = start[1]
+        self.cursor.preferred_col = start[1]
+        self.cursor.clear_selection()
+

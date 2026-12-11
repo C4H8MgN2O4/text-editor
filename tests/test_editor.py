@@ -1,3 +1,4 @@
+from text_editor.editor import Editor
 
 def test_editor_insert_newline(tmp_path):
     editor = Editor(str(tmp_path / "test.txt"))

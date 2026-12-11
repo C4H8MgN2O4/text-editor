@@ -1,3 +1,4 @@
+from text_editor.buffer import Buffer
 
 def test_split_line():
     buffer = Buffer(content="Hello world")

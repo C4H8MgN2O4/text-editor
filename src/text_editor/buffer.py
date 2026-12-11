@@ -48,3 +48,27 @@ class Buffer:
 
     def mark_saved(self):
         self.modified = False
+
+
+def split_line(self, row, col):
+    line = self.lines[row]
+
+    self.lines[row] = line[:col]
+    self.lines.insert(row + 1, line[col:])
+
+    self.modified = True
+
+
+def join_with_previous(self, row):
+    if row == 0:
+        return 0
+
+    previous_row = row - 1
+    previous_col = len(self.lines[previous_row])
+
+    self.lines[previous_row] += self.lines[row]
+    self.lines.pop(row)
+
+    self.modified = True
+
+    return previous_col

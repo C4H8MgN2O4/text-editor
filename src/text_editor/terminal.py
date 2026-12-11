@@ -76,6 +76,10 @@ def main(stdscr, editor):
         elif key == "\x13":
             editor.save()
 
+        # Delete line
+        elif key == "\x0b":
+            editor.delete_line()
+
         # Enter
         elif key in ("\n", "\r"):
             editor.insert_newline()

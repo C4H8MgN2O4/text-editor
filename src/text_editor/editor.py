@@ -163,3 +163,6 @@ class Editor:
         self.cursor.row = row
         self.cursor.col = col
         self.cursor.preferred_col = col
+
+    def insert_tab(self):
+        self.insert_text("  ")

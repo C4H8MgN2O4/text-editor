@@ -108,6 +108,10 @@ def main(stdscr, editor):
         elif key == curses.KEY_DOWN:
             editor.move_down()
 
+        # Tab
+        elif key == "\t":
+            editor.insert_tab()
+            
         # Character insertion
         elif isinstance(key, str) and key.isprintable():
             editor.insert_text(key)

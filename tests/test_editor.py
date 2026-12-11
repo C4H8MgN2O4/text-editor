@@ -131,3 +131,14 @@ def test_redo():
 
     assert editor.buffer.get_text() == "After"
     assert editor.buffer.modified is True
+
+def test_insert_tab():
+    editor = Editor()
+    editor.buffer.lines = ["Hello"]
+    editor.cursor.col = 2
+
+    editor.insert_tab()
+
+    assert editor.buffer.lines == ["He  llo"]
+    assert editor.cursor.col == 4
+    assert editor.buffer.is_modified()

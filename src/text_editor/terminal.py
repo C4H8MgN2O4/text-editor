@@ -42,6 +42,23 @@ def confirm_exit(stdscr, editor):
         elif key in (ord("c"), ord("C"), 27):
             return False
 
+def prompt_open_file(stdscr, editor):
+    height, width = stdscr.getmaxyx()
+
+    stdscr.move(height - 1, 0)
+    stdscr.clrtoeol()
+    stdscr.addstr(height - 1, 0, "Open file: ")
+    stdscr.refresh()
+
+    curses.echo()
+    try:
+        filename = stdscr.getstr(height - 1, 11, width - 12)
+    finally:
+        curses.noecho()
+
+    if filename:
+        editor.open_file(filename.decode("utf-8"))
+
 def run_terminal(editor):
     curses.wrapper(main, editor)
 
@@ -116,7 +133,10 @@ def main(stdscr, editor):
         # Save
         elif key == "\x13":
             editor.save()
-
+        
+        # open
+        elif key == curses.KEY_F3:
+            prompt_open_file(stdscr, editor)
         # Save as
         elif key == curses.KEY_F2:
             prompt_save_as(stdscr, editor)

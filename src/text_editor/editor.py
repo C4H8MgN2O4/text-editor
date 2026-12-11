@@ -173,3 +173,13 @@ class Editor:
 
     def insert_tab(self):
         self.insert_text("  ")
+
+    def open_file(self, file_path):
+        content = open_document(file_path)
+
+        self.file_path = file_path
+        self.buffer = Buffer(file_path, content)
+        self.cursor = Cursor()
+
+        self.undo_stack.clear()
+        self.redo_stack.clear()

@@ -156,3 +156,41 @@ def test_save_as(tmp_path):
     assert editor.file_path == str(new_file)
     assert editor.buffer.name == str(new_file)
     assert not editor.buffer.is_modified()
+
+def test_open_file(tmp_path):
+    file_path = tmp_path / "notes.txt"
+    file_path.write_text("Hello\nWorld", encoding="utf-8")
+
+    editor = Editor()
+    editor.open_file(file_path)
+
+    assert editor.buffer.get_text() == "Hello\nWorld"
+    assert editor.file_path == file_path
+    assert editor.buffer.name == file_path
+    assert editor.cursor.row == 0
+    assert editor.cursor.col == 0
+
+
+def test_open_file_clears_history(tmp_path):
+    file_path = tmp_path / "notes.txt"
+    file_path.write_text("New document", encoding="utf-8")
+
+    editor = Editor()
+    editor.insert_text("Old document")
+    editor.undo_stack.append(("old", 0, 0, True))
+    editor.redo_stack.append(("old", 0, 0, True))
+
+    editor.open_file(file_path)
+
+    assert editor.undo_stack == []
+    assert editor.redo_stack == []
+
+
+def test_open_nonexistent_file(tmp_path):
+    file_path = tmp_path / "new_notes.txt"
+
+    editor = Editor()
+    editor.open_file(file_path)
+
+    assert editor.buffer.get_text() == ""
+    assert editor.file_path == file_path

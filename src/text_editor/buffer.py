@@ -50,25 +50,25 @@ class Buffer:
         self.modified = False
 
 
-def split_line(self, row, col):
-    line = self.lines[row]
+    def split_line(self, row, col):
+        line = self.lines[row]
 
-    self.lines[row] = line[:col]
-    self.lines.insert(row + 1, line[col:])
+        self.lines[row] = line[:col]
+        self.lines.insert(row + 1, line[col:])
 
-    self.modified = True
+        self.modified = True
 
 
-def join_with_previous(self, row):
-    if row == 0:
-        return 0
+    def join_with_previous(self, row):
+        if row == 0:
+            return 0
 
-    previous_row = row - 1
-    previous_col = len(self.lines[previous_row])
+        previous_row = row - 1
+        previous_col = len(self.lines[previous_row])
 
-    self.lines[previous_row] += self.lines[row]
-    self.lines.pop(row)
+        self.lines[previous_row] += self.lines[row]
+        self.lines.pop(row)
 
-    self.modified = True
+        self.modified = True
 
-    return previous_col
+        return previous_col

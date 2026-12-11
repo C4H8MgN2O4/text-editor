@@ -4,6 +4,9 @@ class Cursor:
         self.col = col
         self.preferred_col = col
 
+        self.selection_start = None
+        self.selection_end = None
+
     def move_left(self):
         if self.col > 0:
             self.col -= 1
@@ -32,4 +35,23 @@ class Cursor:
         self.col = min(
             self.preferred_col,
             len(lines[self.row])
+        )
+
+    def start_selection(self):
+        if self.selection_start is None:
+            self.selection_start = (self.row, self.col)
+
+    def clear_selection(self):
+        self.selection_start = None
+        self.selection_end = None
+
+    def update_selection(self):
+        if self.selection_start is not None:
+            self.selection_end = (self.row, self.col)
+
+    def has_selection(self):
+        return (
+            self.selection_start is not None
+            and self.selection_end is not None
+            and self.selection_start != self.selection_end
         )

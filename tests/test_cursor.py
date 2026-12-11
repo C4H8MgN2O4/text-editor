@@ -68,3 +68,25 @@ def test_cursor_boundaries():
 
     assert cursor.row == 0
     assert cursor.col == 0
+    
+def test_selection():
+    cursor = Cursor()
+
+    cursor.start_selection()
+    cursor.move_right(10)
+    cursor.update_selection()
+
+    assert cursor.selection_start == (0, 0)
+    assert cursor.selection_end == (0, 1)
+    assert cursor.has_selection()
+
+def test_clear_selection():
+    cursor = Cursor()
+
+    cursor.start_selection()
+    cursor.move_right(10)
+    cursor.update_selection()
+    cursor.clear_selection()
+
+    assert not cursor.has_selection()
+    assert cursor.selection_start is None

@@ -17,3 +17,12 @@ def test_join_with_previous():
     assert buffer.lines == ["Helloworld"]
     assert col == 5
     assert buffer.is_modified()
+
+
+def test_join_with_next():
+    buffer = Buffer(content="Hello\nworld")
+
+    buffer.join_with_next(0)
+
+    assert buffer.lines == ["Helloworld"]
+    assert buffer.is_modified()

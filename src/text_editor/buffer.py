@@ -72,3 +72,11 @@ class Buffer:
         self.modified = True
 
         return previous_col
+
+    def join_with_next(self, row):
+        if row >= len(self.lines) - 1:
+            return
+
+        self.lines[row] += self.lines[row + 1]
+        self.lines.pop(row + 1)
+        self.modified = True

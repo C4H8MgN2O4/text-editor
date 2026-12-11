@@ -26,26 +26,45 @@ def test_move_right():
 
 
 def test_move_up():
-    cursor = Cursor(row=5)
+    cursor = Cursor(row=1)
+    lines = ["Hello", "World"]
 
-    cursor.move_up()
+    cursor.move_up(lines)
 
-    assert cursor.row == 4
+    assert cursor.row == 0
 
 
 def test_move_down():
     cursor = Cursor()
+    lines = ["Hello", "World"]
 
-    cursor.move_down(10)
+    cursor.move_down(lines)
 
     assert cursor.row == 1
 
 
+def test_vertical_movement_preserves_preferred_column():
+    cursor = Cursor(row=0, col=10)
+
+    lines = [
+        "This is a long line.",
+        "Short",
+        "Another long line."
+    ]
+
+    cursor.move_down(lines)
+    assert cursor.col == 5
+
+    cursor.move_down(lines)
+    assert cursor.col == 10
+
+
 def test_cursor_boundaries():
     cursor = Cursor()
+    lines = ["Hello"]
 
     cursor.move_left()
-    cursor.move_up()
+    cursor.move_up(lines)
 
     assert cursor.row == 0
     assert cursor.col == 0

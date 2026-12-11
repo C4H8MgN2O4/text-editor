@@ -25,7 +25,7 @@ def main(stdscr, editor):
 
         key = stdscr.getch()
 
-        if key == 17:  # Ctrl+Q
+        if key == 27:  # Escape
             break
         elif key == curses.KEY_LEFT:
             editor.move_left()
